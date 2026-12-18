@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import scheme_status %}
+{% block title %}Deadlines{% endblock %}
+{% block content %}
+<div class="container section">
+  <h1 class="h3">Application deadlines</h1>
+  <p class="text-muted">Dates recorded in this system. Always confirm the last date on the official source.</p>
+  {% if upcoming %}<div class="card mb-4"><ul class="list-group list-group-flush">{% for s in upcoming %}{% set d = (s.valid_until - today).days %}
+    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2"><div><a class="fw-semibold text-decoration-none" href="{{ url_for('main.scheme_detail', slug=s.slug) }}">{{ s.name }}</a><div class="small text-muted">Closes {{ s.valid_until.strftime('%d %b %Y') }} · {{ scheme_status(s) }}</div></div>
+      <span class="badge days-pill {{ 'status-bad' if d <= 7 else 'status-warn' if d <= 30 else 'status-ok' }}">{{ 'Today' if d == 0 else d ~ ' day' ~ ('' if d == 1 else 's') ~ ' left' }}</span></li>{% endfor %}</ul></div>
+  {% else %}<div class="card mb-4"><div class="empty"><i data-lucide="calendar-clock"></i><h6 class="mt-2">No upcoming deadlines recorded</h6><p class="mb-0">Administrators add deadlines when a scheme has a closing date.</p></div></div>{% endif %}
+  {% if no_deadline %}<h2 class="h5">Schemes without a recorded deadline</h2><p class="small text-muted">These may be open-ended or the date has not been recorded yet.</p>
+  <div class="card"><ul class="list-group list-group-flush">{% for s in no_deadline %}<li class="list-group-item"><a class="text-decoration-none" href="{{ url_for('main.scheme_detail', slug=s.slug) }}">{{ s.name }}</a></li>{% endfor %}</ul></div>{% endif %}
+</div>{% endblock %}

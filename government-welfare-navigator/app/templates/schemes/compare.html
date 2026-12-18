@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import scheme_status, result_badge %}
+{% block title %}Compare schemes{% endblock %}
+{% block content %}
+<div class="container section">
+  <h1 class="h3">Compare schemes</h1>
+  {% if schemes|length < 2 %}
+  <div class="card"><div class="empty"><i data-lucide="git-compare"></i><h6 class="mt-2">Pick two or three schemes to compare</h6><p>Tick “Compare” on the scheme cards, then press Compare in the bar at the bottom of the page.</p><a class="btn btn-primary" href="{{ url_for('main.schemes') }}">Browse schemes</a></div></div>
+  {% else %}
+  <div class="table-responsive card"><table class="table table-compare align-top mb-0">
+    <thead><tr><th></th>{% for s in schemes %}<th style="background:#fff"><a href="{{ url_for('main.scheme_detail', slug=s.slug) }}">{{ s.name }}</a></th>{% endfor %}</tr></thead>
+    <tbody>
+      <tr><th>Status</th>{% for s in schemes %}<td>{{ scheme_status(s) }}</td>{% endfor %}</tr>
+      {% if outcomes %}<tr><th>Your result</th>{% for s in schemes %}<td>{{ result_badge(outcomes[s.id].result) }}</td>{% endfor %}</tr>{% endif %}
+      <tr><th>Category</th>{% for s in schemes %}<td>{{ s.category.name if s.category else '—' }}</td>{% endfor %}</tr>
+      <tr><th>Department</th>{% for s in schemes %}<td>{{ s.department or '—' }}</td>{% endfor %}</tr>
+      <tr><th>For</th>{% for s in schemes %}<td>{% for t in s.tags('beneficiary_type') %}<span class="badge tag">{{ t|label }}</span> {% endfor %}</td>{% endfor %}</tr>
+      <tr><th>Benefits</th>{% for s in schemes %}<td class="small">{{ s.benefits or '—' }}</td>{% endfor %}</tr>
+      <tr><th>Eligibility conditions</th>{% for s in schemes %}<td class="small">{% if s.rule and s.rule.conditions %}<ul class="ps-3 mb-0">{% for c in s.rule.conditions %}<li>{{ describe_condition(c.to_dict()) }}</li>{% endfor %}</ul>{% else %}—{% endif %}</td>{% endfor %}</tr>
+      <tr><th>Required documents</th>{% for s in schemes %}<td class="small"><ul class="ps-3 mb-0">{% for d in s.documents if d.required %}<li>{{ d.name }}</li>{% else %}<li>—</li>{% endfor %}</ul></td>{% endfor %}</tr>
+      <tr><th>Deadline</th>{% for s in schemes %}<td class="small">{{ s.valid_until.strftime('%d %b %Y') if s.valid_until else 'Not recorded' }}</td>{% endfor %}</tr>
+      <tr><th>Last verified</th>{% for s in schemes %}<td class="small">{{ s.last_verified.strftime('%d %b %Y') if s.last_verified else 'Not yet verified' }}</td>{% endfor %}</tr>
+      <tr><th>Official link</th>{% for s in schemes %}<td class="small">{% if s.application_url %}<a href="{{ s.application_url }}" target="_blank" rel="noopener noreferrer">Open official page</a>{% else %}—{% endif %}</td>{% endfor %}</tr>
+    </tbody></table></div>
+  {% endif %}
+</div>{% endblock %}

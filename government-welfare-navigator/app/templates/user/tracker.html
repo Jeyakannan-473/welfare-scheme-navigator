@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import empty %}
+{% block title %}Application tracker{% endblock %}
+{% block content %}
+<div class="container section"><h1 class="h3">Application tracker</h1>
+<p class="text-muted">Keep your own record of each application. This is <strong>not</strong> linked to any government system, so update it yourself.</p>
+{% if rows %}{% for t in rows %}<div class="card mb-3"><div class="card-body">
+  <div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><a class="fw-semibold text-decoration-none" href="{{ url_for('main.scheme_detail', slug=t.scheme.slug) }}">{{ t.scheme.name }}</a><span class="small text-muted">Updated {{ t.updated_at.strftime('%d %b %Y') }}</span></div>
+  <form method="post" action="{{ url_for('user.tracker_update', track_id=t.id) }}" class="row g-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-3"><label class="form-label small">Status</label><select class="form-select form-select-sm" name="status">{% for k, l in statuses %}<option value="{{ k }}" {{ 'selected' if t.status == k }}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label small">Applied on</label><input class="form-control form-control-sm" type="date" name="applied_on" value="{{ t.applied_on.isoformat() if t.applied_on else '' }}"></div>
+    <div class="col-md-3"><label class="form-label small">Reference no.</label><input class="form-control form-control-sm" name="reference_no" maxlength="60" value="{{ t.reference_no or '' }}"></div>
+    <div class="col-md-3 d-flex align-items-end gap-2"><button class="btn btn-sm btn-primary">Save</button></div>
+    <div class="col-12"><label class="form-label small">Notes</label><input class="form-control form-control-sm" name="notes" maxlength="500" value="{{ t.notes or '' }}" placeholder="e.g. submitted at e-Sevai centre, visit again on…"></div></form>
+  <form method="post" action="{{ url_for('user.tracker_delete', track_id=t.id) }}" class="mt-2" data-confirm="Remove this from your tracker?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-link btn-sm text-danger p-0">Remove</button></form>
+</div></div>{% endfor %}
+{% else %}<div class="card">{{ empty('route','Nothing tracked yet','Open a scheme and choose “Track my application”.') }}</div>{% endif %}
+</div>{% endblock %}

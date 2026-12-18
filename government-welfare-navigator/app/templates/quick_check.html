@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import result_badge, scheme_status %}
+{% block title %}Quick eligibility check{% endblock %}
+{% block content %}
+{% set f = form %}
+{% macro tri(f, name, label) %}<div class="col-md-6"><label class="form-label">{{ label }}</label><select class="form-select" name="{{ name }}"><option value="">Not sure / prefer not to say</option><option value="yes" {{ 'selected' if f and f.get(name) == 'yes' }}>Yes</option><option value="no" {{ 'selected' if f and f.get(name) == 'no' }}>No</option></select></div>{% endmacro %}
+<div class="container section" style="max-width:900px">
+  <h1 class="h3">Quick eligibility check</h1>
+  <p class="text-muted">Answer what you can. Nothing is stored and no account is needed. Skip anything you are unsure about; those schemes will show “Needs More Information”.</p>
+  {% for e in errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+  <form method="post" class="card p-4 mb-4"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3">
+      <div class="col-md-3"><label class="form-label" for="age">Age</label><input class="form-control" type="number" min="0" max="110" id="age" name="age" value="{{ f.get('age', '') if f else '' }}"></div>
+      <div class="col-md-3"><label class="form-label" for="gender">Gender</label><select class="form-select" id="gender" name="gender"><option value="">Select</option>{% for k, l in genders %}<option value="{{ k }}" {{ 'selected' if f and f.get('gender') == k }}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><label class="form-label" for="residence_type">Residence</label><select class="form-select" id="residence_type" name="residence_type"><option value="">Select</option>{% for k, l in residence %}<option value="{{ k }}" {{ 'selected' if f and f.get('residence_type') == k }}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><label class="form-label" for="annual_income">Family income / year (₹)</label><input class="form-control" type="number" min="0" id="annual_income" name="annual_income" value="{{ f.get('annual_income', '') if f else '' }}"></div>
+      <div class="col-md-4"><label class="form-label" for="district">District</label><select class="form-select" id="district" name="district"><option value="">Select</option>{% for d in districts %}<option {{ 'selected' if f and f.get('district') == d }}>{{ d }}</option>{% endfor %}</select></div>
+      <div class="col-md-4"><label class="form-label" for="education_level">Highest education completed</label><select class="form-select" id="education_level" name="education_level"><option value="">Select</option>{% for k, l in edu_levels %}<option value="{{ k }}" {{ 'selected' if f and f.get('education_level') == k }}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-md-4"><label class="form-label" for="occupation">Occupation</label><select class="form-select" id="occupation" name="occupation"><option value="">Select</option>{% for k, l in occupations %}<option value="{{ k }}" {{ 'selected' if f and f.get('occupation') == k }}>{{ l }}</option>{% endfor %}</select></div>
+      {{ tri(f, 'is_student', 'Currently a student?') }}
+      {{ tri(f, 'studied_govt_school', 'Studied Classes 6-12 in a government school?') }}
+      {{ tri(f, 'pursuing_regular_course', 'Pursuing a regular (not distance) course?') }}
+      {{ tri(f, 'has_disability', 'Person with disability?') }}
+      {{ tri(f, 'has_bank_account', 'Have a savings bank account?') }}
+      {{ tri(f, 'is_family_head', 'Head of your family?') }}
+      {{ tri(f, 'owns_farmland', 'Own agricultural land?') }}
+      {{ tri(f, 'owns_pucca_house', 'Own a pucca (permanent) house?') }}
+    </div>
+    <div class="mt-4"><button class="btn btn-primary btn-lg" type="submit"><i data-lucide="zap"></i> Show matching schemes</button></div>
+  </form>
+  {% if results is not none %}
+  <h2 class="h4" id="results">Your results</h2>
+  <div class="note-box mb-3">These are preliminary matches against the rules in this system, not official decisions. {% if not current_user.is_authenticated %}<a href="{{ url_for('auth.register') }}">Create a free account</a> to save your profile, track documents and get alerts.{% endif %}</div>
+  {% if results %}<div class="list-group mb-4">{% for r in results %}
+    <div class="list-group-item"><div class="d-flex justify-content-between flex-wrap gap-2"><a class="fw-semibold text-decoration-none" href="{{ url_for('main.scheme_detail', slug=r.scheme.slug) }}">{{ r.scheme.name }}</a>{{ result_badge(r.outcome.result) }}</div>
+      <div class="small mt-1">{{ scheme_status(r.scheme) }}</div>
+      <ul class="small text-muted mb-0 mt-1">{% for c in r.outcome.conditions %}<li>{{ c.explanation }}</li>{% endfor %}</ul></div>{% endfor %}</div>
+  {% else %}<div class="card"><div class="empty"><i data-lucide="search-x"></i><h6 class="mt-2">No matching schemes</h6><p class="mb-0">Based on your answers none of the recorded schemes currently match.</p></div></div>{% endif %}
+  {% if not_eligible %}<details class="mb-4"><summary class="mb-2">{{ not_eligible|length }} scheme(s) that do not match your answers</summary>
+    <ul class="small">{% for sc, o in not_eligible %}<li><strong>{{ sc.name }}</strong>: {{ o.summary }}</li>{% endfor %}</ul></details>{% endif %}
+  {% endif %}
+</div>{% endblock %}

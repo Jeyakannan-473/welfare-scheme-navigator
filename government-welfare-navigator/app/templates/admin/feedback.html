@@ -1,0 +1,9 @@
+{% extends 'admin/base.html' %}{% from '_macros.html' import empty %}{% block title %}User reports{% endblock %}
+{% block admin %}
+<h1 class="h3 mb-3">User reports on scheme information</h1>
+<ul class="nav nav-pills mb-3">{% for k, l in [('open','Open'),('resolved','Resolved'),('all','All')] %}<li class="nav-item"><a class="nav-link {{ 'active' if status == k }}" href="{{ url_for('admin.feedback', status=k) }}">{{ l }}</a></li>{% endfor %}</ul>
+{% if items %}{% for f in items %}<div class="card mb-2"><div class="card-body py-3"><div class="d-flex justify-content-between flex-wrap gap-2"><a class="fw-semibold text-decoration-none" href="{{ url_for('admin.scheme_edit', scheme_id=f.scheme_id) }}">{{ f.scheme.name }}</a><span class="small text-muted">{{ f.created_at.strftime('%d %b %Y %H:%M') }} UTC · {{ f.user.email if f.user else 'deleted user' }}</span></div>
+  <p class="mb-2 mt-1">{{ f.message }}</p>
+  <form method="post" action="{{ url_for('admin.feedback_resolve', fid=f.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-primary">{{ 'Mark resolved' if f.status == 'open' else 'Reopen' }}</button></form></div></div>{% endfor %}
+{% else %}<div class="card">{{ empty('inbox','No reports','User reports about outdated information appear here.') }}</div>{% endif %}
+{% endblock %}

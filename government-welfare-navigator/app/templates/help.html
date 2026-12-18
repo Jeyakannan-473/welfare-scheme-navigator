@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block title %}Help{% endblock %}
+{% block content %}
+<div class="container section" style="max-width:860px">
+  <h1 class="h3">Help &amp; guide</h1>
+  <div class="row g-3 mb-4">
+    {% for icon, t, d, ep in [('zap','Quick check','See matching schemes without signing up.','main.quick_check'),('layout-grid','Browse schemes','Search by category, group, district or education.','main.schemes'),('calendar-clock','Deadlines','See closing dates in one place.','main.deadlines'),('git-compare','Compare','Put 2-3 schemes side by side.','main.compare')] %}
+    <div class="col-sm-6"><a class="tile align-items-start text-start" href="{{ url_for(ep) }}"><span class="feature-icon"><i data-lucide="{{ icon }}"></i></span><span>{{ t }}<span class="d-block fw-normal text-muted small">{{ d }}</span></span></a></div>{% endfor %}
+  </div>
+  <h2 class="h5">Understanding your result</h2>
+  <dl>
+    <dt>Potentially Eligible</dt><dd>Every recorded condition is satisfied by the information you gave. It does not guarantee a benefit.</dd>
+    <dt>Not Eligible</dt><dd>At least one recorded condition is not met. The explanation shows which one and why.</dd>
+    <dt>Needs More Information</dt><dd>A condition cannot be checked because your profile is missing a detail, or the official condition is not yet verified.</dd>
+    <dt>Awaiting verification</dt><dd>The scheme details have not yet been confirmed against the official source by an administrator.</dd>
+    <dt>Relevance points</dt><dd>A transparent score used only to order recommendations. It is not an eligibility or approval chance.</dd>
+    <dt>Document statuses</dt><dd>“Available” means you confirmed you have it. “Pending verification” means you uploaded a file. Neither is officially verified.</dd>
+  </dl>
+  <h2 class="h5 mt-4">Tips</h2>
+  <ul><li>Complete your profile: more answers means fewer “Needs More Information” results.</li><li>Use <strong>Save</strong> to bookmark schemes and <strong>Track my application</strong> to note your progress.</li><li>Use the printable checklist to take a document list to the e-Sevai centre.</li><li>Ask the Assistant in English or தமிழ்.</li><li>See outdated details? Use “Send report” on the scheme page.</li></ul>
+  <div class="note-box">This site is an independent academic project and is not an official government service. Always confirm on the official source before applying.</div>
+</div>{% endblock %}
